@@ -17,8 +17,8 @@ using SessionManager = GlobalSystemMediaTransportControlsSessionManager;
 using StreamReference = IRandomAccessStreamReference;
 
 namespace utility {
-    extern unordered_map<string, string> kHashes;
     extern jbyteArray g_thumbnail;
+    extern unordered_map<string, string> kHashes;
     Session get_session();
     jobject get_status(JNIEnv* env, const Status& status);
     jobject get_repeat(JNIEnv* env, const IReference<Repeat>& repeat);

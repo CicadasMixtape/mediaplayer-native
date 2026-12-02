@@ -41,7 +41,6 @@ JNIEXPORT jobject JNICALL Java_cicadas_mixtape_mediaplayer_MediaPlayer_getSessio
     env->DeleteLocalRef(author);
     env->DeleteLocalRef(track);
     env->DeleteLocalRef(source);
-    env->DeleteLocalRef(thumbnail);
     env->DeleteLocalRef(status);
     env->DeleteLocalRef(repeat);
 

@@ -1,13 +1,12 @@
 #include "utility.h"
 
+#include <iostream>
 #include <winrt/Windows.Foundation.h>
 #include <winrt/Windows.Storage.Streams.h>
 
 namespace utility {
-    unordered_map<string, string> kHashes = {
-        {"CA9422711AE1A81C", "Firefox"}
-    };
     jbyteArray g_thumbnail;
+    unordered_map<string, string> kHashes = {{"CA9422711AE1A81C", "Firefox"}};
 
     Session get_session() {
         const SessionManager manager = SessionManager::RequestAsync().get();
@@ -97,8 +96,13 @@ namespace utility {
     jbyteArray get_thumbnail(JNIEnv* env, const StreamReference& reference) {
         const auto stream = reference.OpenReadAsync().get();
 
-        if (stream.Size() == env->GetArrayLength(g_thumbnail)) {
+        if (g_thumbnail && stream.Size() == env->GetArrayLength(g_thumbnail)) {
             return g_thumbnail;
+        }
+
+        if (g_thumbnail) {
+            env->DeleteGlobalRef(g_thumbnail);
+            g_thumbnail = nullptr;
         }
 
         const auto reader = DataReader(stream.GetInputStreamAt(0));
@@ -113,6 +117,9 @@ namespace utility {
         const auto j_buffer = reinterpret_cast<const jbyte*>(buffer.data());
         const auto array = env->NewByteArray(j_size);
         env->SetByteArrayRegion(array, 0, j_size, j_buffer);
-        return array;
+
+        g_thumbnail = reinterpret_cast<jbyteArray>(env->NewGlobalRef(array));
+        env->DeleteLocalRef(array);
+        return g_thumbnail;
     }
 }
