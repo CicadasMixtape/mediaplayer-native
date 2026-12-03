@@ -23,6 +23,12 @@ JNIEXPORT jobject JNICALL Java_cicadas_mixtape_mediaplayer_MediaPlayer_getSessio
         return nullptr;
     }
 
+    const auto playback_info = session.GetPlaybackInfo();
+
+    if (!playback_info) {
+        return nullptr;
+    }
+
     jclass clazz = env->FindClass("cicadas/mixtape/mediaplayer/MediaSession");
     jmethodID method = env->GetMethodID(clazz, "<init>", "(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;[BLcicadas/mixtape/mediaplayer/MediaStatus;Lcicadas/mixtape/mediaplayer/MediaRepeat;JJZ)V");
 
@@ -30,11 +36,11 @@ JNIEXPORT jobject JNICALL Java_cicadas_mixtape_mediaplayer_MediaPlayer_getSessio
     jstring track = env->NewStringUTF(winrt::to_string(media_properties.Title()).c_str());
     jstring source = utility::get_source(env, session.SourceAppUserModelId());
     jbyteArray thumbnail = utility::get_thumbnail(env, media_properties.Thumbnail());
-    jobject status = utility::get_status(env, session.GetPlaybackInfo().PlaybackStatus());
-    jobject repeat = utility::get_repeat(env, session.GetPlaybackInfo().AutoRepeatMode());
+    jobject status = utility::get_status(env, playback_info.PlaybackStatus());
+    jobject repeat = utility::get_repeat(env, playback_info.AutoRepeatMode());
     jlong end_time = duration_cast<chrono::seconds>(timeline_properties.EndTime()).count();
-    jlong current_time = duration_cast<chrono::seconds>((session.GetPlaybackInfo().PlaybackStatus() == Status::Playing ? winrt::clock::now() - timeline_properties.LastUpdatedTime() : chrono::seconds(0)) + timeline_properties.Position()).count();
-    jboolean shuffle = session.GetPlaybackInfo().IsShuffleActive() ? JNI_TRUE : JNI_FALSE;
+    jlong current_time = duration_cast<chrono::seconds>((playback_info.PlaybackStatus() == Status::Playing ? winrt::clock::now() - timeline_properties.LastUpdatedTime() : chrono::seconds(0)) + timeline_properties.Position()).count();
+    jboolean shuffle = playback_info.IsShuffleActive() && playback_info.IsShuffleActive().Value() ? JNI_TRUE : JNI_FALSE;
     jobject new_object = env->NewObject(clazz, method, author, track, source, thumbnail, status, repeat, end_time, current_time, shuffle);
 
     env->DeleteLocalRef(clazz);
