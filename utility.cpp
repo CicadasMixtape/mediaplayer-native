@@ -50,10 +50,11 @@ namespace utility {
 
         jclass clazz = env->FindClass("cicadas/mixtape/mediaplayer/MediaStatus");
         jfieldID field = env->GetStaticFieldID(clazz, str.c_str(), "Lcicadas/mixtape/mediaplayer/MediaStatus;");
+        jobject new_object = env->GetStaticObjectField(clazz, field);
 
         env->DeleteLocalRef(clazz);
 
-        return env->GetStaticObjectField(clazz, field);
+        return new_object;
     }
 
     jobject get_repeat(JNIEnv *env, const IReference<Repeat>& repeat) {
@@ -77,10 +78,11 @@ namespace utility {
 
         jclass clazz = env->FindClass("cicadas/mixtape/mediaplayer/MediaRepeat");
         jfieldID field = env->GetStaticFieldID(clazz, str.c_str(), "Lcicadas/mixtape/mediaplayer/MediaRepeat;");
+        jobject new_object = env->GetStaticObjectField(clazz, field);
 
         env->DeleteLocalRef(clazz);
 
-        return env->GetStaticObjectField(clazz, field);
+        return new_object;
     }
 
     jstring get_source(JNIEnv* env, const winrt::hstring& h_str) {
@@ -94,6 +96,10 @@ namespace utility {
     }
 
     jbyteArray get_thumbnail(JNIEnv* env, const StreamReference& reference) {
+        if (!reference) {
+            return env->NewByteArray(0);
+        }
+
         const auto stream = reference.OpenReadAsync().get();
 
         if (g_thumbnail && stream.Size() == env->GetArrayLength(g_thumbnail)) {
