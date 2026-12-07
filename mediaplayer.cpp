@@ -38,8 +38,8 @@ JNIEXPORT jobject JNICALL Java_cicadas_mixtape_mediaplayer_MediaPlayer_getSessio
     jbyteArray thumbnail = utility::get_thumbnail(env, media_properties.Thumbnail());
     jobject status = utility::get_status(env, playback_info.PlaybackStatus());
     jobject repeat = utility::get_repeat(env, playback_info.AutoRepeatMode());
-    jlong end_time = duration_cast<chrono::seconds>(timeline_properties.EndTime()).count();
-    jlong current_time = duration_cast<chrono::seconds>((playback_info.PlaybackStatus() == Status::Playing ? winrt::clock::now() - timeline_properties.LastUpdatedTime() : chrono::seconds(0)) + timeline_properties.Position()).count();
+    jlong end_time = duration_cast<chrono::milliseconds>(timeline_properties.EndTime()).count();
+    jlong current_time = duration_cast<chrono::milliseconds>((playback_info.PlaybackStatus() == Status::Playing ? winrt::clock::now() - timeline_properties.LastUpdatedTime() : chrono::seconds(0)) + timeline_properties.Position()).count();
     jboolean shuffle = playback_info.IsShuffleActive() && playback_info.IsShuffleActive().Value() ? JNI_TRUE : JNI_FALSE;
     jobject new_object = env->NewObject(clazz, method, author, track, source, thumbnail, status, repeat, end_time, current_time, shuffle);
 
